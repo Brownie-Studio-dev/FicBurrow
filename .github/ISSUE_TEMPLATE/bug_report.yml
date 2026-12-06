@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: FicBurrow version
-      placeholder: For example, 1.36.2
+      placeholder: For example, 1.41.6
     validations:
       required: true
   - type: input

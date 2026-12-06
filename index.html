@@ -1,76 +1,459 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="FicBurrow is a personal library for saving stories and keeping reading notes across devices.">
-  <title>FicBurrow — Your reading library</title>
-  <style>
-    :root { color-scheme: light; font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #26332a; background: #f5f6f1; }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    header, main, footer { width: min(100% - 2rem, 920px); margin-inline: auto; }
-    header { padding: 4rem 0 2.5rem; }
-    main { padding-bottom: 4rem; }
-    h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1.05; letter-spacing: -.04em; }
-    h2 { margin-top: 2.5rem; line-height: 1.2; }
-    .lede { max-width: 680px; font-size: 1.25rem; color: #526256; }
-    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-    .button { display: inline-block; padding: .65rem 1rem; border-radius: 999px; background: #486b52; color: white; text-decoration: none; font-weight: 650; }
-    .button.secondary { color: #344b39; background: #e4eadf; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-    .card { padding: 1.1rem; border: 1px solid #dce3d9; border-radius: 1rem; background: white; }
-    .placeholder { min-height: 150px; display: grid; place-items: center; padding: 1rem; border: 1px dashed #aab7aa; border-radius: 1rem; color: #647365; text-align: center; }
-    a { color: #41664b; }
-    footer { padding: 1.5rem 0 2.5rem; border-top: 1px solid #dce3d9; color: #667268; }
-    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FicBurrow</title>
+<meta name="description" content="FicBurrow: a cozy den for fanfiction readers.">
+<link rel="icon" href="assets/flower.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css?v=992bc7bc">
+<style>
+html:not([data-lang]) .lang:not([lang="en"]){display:none}
+html[data-lang] .lang{display:none}
+html[data-lang="zh-Hans"] .lang[lang="zh-Hans"],
+html[data-lang="en"] .lang[lang="en"],
+html[data-lang="ja"] .lang[lang="ja"],
+html[data-lang="ru"] .lang[lang="ru"],
+html[data-lang="fr"] .lang[lang="fr"],
+html[data-lang="de"] .lang[lang="de"],
+html[data-lang="zh-Hant"] .lang[lang="zh-Hant"],
+html[data-lang="ko"] .lang[lang="ko"]{display:block}
+html:not([data-lang]) .picker{display:none}
+</style>
+<script>
+(function(){
+  var CODES=["zh-Hans","en","ja","ru","fr","de","zh-Hant","ko"], TITLES={"zh-Hans":"FicBurrow","en":"FicBurrow","ja":"FicBurrow","ru":"FicBurrow","fr":"FicBurrow","de":"FicBurrow","zh-Hant":"FicBurrow","ko":"FicBurrow"}, KEY="ficburrow-site-lang";
+  function match(tag){
+    var s=String(tag||"").toLowerCase();
+    if(/^zh-(tw|hk|mo|hant)/.test(s)) return "zh-Hant";
+    if(s.indexOf("zh")===0) return "zh-Hans";
+    var base=s.split("-")[0];
+    return CODES.indexOf(base)>=0 && base.indexOf("zh")!==0 ? base : "";
+  }
+  function chosen(){
+    try{var q=new URLSearchParams(location.search).get("lang"); if(CODES.indexOf(q)>=0) return q;}catch(e){}
+    try{var s=localStorage.getItem(KEY); if(CODES.indexOf(s)>=0) return s;}catch(e){}
+    var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];
+    for(var i=0;i<list.length;i++){var m=match(list[i]); if(m) return m;}
+    return "en";
+  }
+  function apply(code){
+    var root=document.documentElement;
+    root.setAttribute("data-lang",code); root.lang=code; document.title=TITLES[code];
+  }
+  apply(chosen());
+  window.ficburrowSetLang=function(code){
+    if(CODES.indexOf(code)<0) return;
+    try{localStorage.setItem(KEY,code);}catch(e){}
+    apply(code);
+  };
+  document.addEventListener("DOMContentLoaded",function(){
+    var pick=document.getElementById("lang");
+    pick.value=document.documentElement.getAttribute("data-lang");
+    pick.addEventListener("change",function(){window.ficburrowSetLang(pick.value);});
+  });
+})();
+</script>
 </head>
 <body>
-  <header>
-    <p>FICTION, KEPT CLOSE</p>
-    <h1>FicBurrow</h1>
-    <p class="lede">A personal library for collecting stories and keeping reading notes across your browsers and devices.</p>
-    <div class="actions">
-      <a class="button" href="https://github.com/Brownie-Studio-dev/ficburrow/releases">Downloads</a>
-      <a class="button secondary" href="https://github.com/Brownie-Studio-dev/ficburrow/issues">Feedback &amp; feature requests</a>
-    </div>
-  </header>
-  <main>
-    <section aria-labelledby="about">
-      <h2 id="about">Your stories, in one place</h2>
-      <p>Save works from AO3, FanFiction.net, pixiv, LOFTER, Ficbook, and ordinary web pages. Keep ratings, notes, folders, reading status, and progress in a library you control.</p>
-      <div class="grid">
-        <article class="card"><h3>Keep your own notes</h3><p>Remember what you read, what you thought, and where you left off.</p></article>
-        <article class="card"><h3>Choose how to sync</h3><p>Keep data on your device or connect a supported cloud service for syncing.</p></article>
-        <article class="card"><h3>Read across devices</h3><p>Use FicBurrow on desktop browsers, Android Firefox, BOOX, and iPhone.</p></article>
-      </div>
-    </section>
-    <section aria-labelledby="screenshots">
-      <h2 id="screenshots">A closer look</h2>
-      <div class="placeholder">Product screenshots will be added here.</div>
-    </section>
-    <section aria-labelledby="get">
-      <h2 id="get">Get FicBurrow</h2>
-      <div class="grid">
-        <article class="card"><h3>Mac and desktop browsers</h3><p>Store links will be added when listings are available.</p></article>
-        <article class="card"><h3>BOOX</h3><p>Public installation downloads will be listed in Releases when available.</p></article>
-        <article class="card"><h3>Android Firefox</h3><p>Firefox Add-ons and any direct downloads will be linked here when ready.</p></article>
-        <article class="card"><h3>iPhone</h3><p>A native Safari extension is planned for the App Store. The userscript remains available as an alternative.</p></article>
-      </div>
-      <p><a href="https://github.com/Brownie-Studio-dev/ficburrow/releases">Browse available downloads</a></p>
-    </section>
-    <section aria-labelledby="community">
-      <h2 id="community">Help shape FicBurrow</h2>
-      <p>Report a problem, suggest a feature, or ask a product question in the public issue tracker.</p>
-      <p><a class="button" href="https://github.com/Brownie-Studio-dev/ficburrow/issues">Open an issue</a></p>
-    </section>
-    <section aria-labelledby="privacy">
-      <h2 id="privacy">Privacy</h2>
-      <p>FicBurrow keeps your library on your device unless you choose to connect a sync or optional external service.</p>
-      <p><a href="https://brownie-studio-dev.github.io/privacy.html">Read the privacy policy</a></p>
-    </section>
-  </main>
-  <footer>FicBurrow by Brownie Studio · <a href="https://github.com/Brownie-Studio-dev/ficburrow">GitHub</a> · <a href="https://brownie-studio-dev.github.io/privacy.html">Privacy</a></footer>
+<header class="topbar topbar-home">
+
+<label class="picker"><span class="sr">Language</span><select id="lang" aria-label="Language"><option value="zh-Hans">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ru">Русский</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh-Hant">繁體中文</option><option value="ko">한국어</option></select></label>
+</header>
+<main class="home">
+<div class="lang" lang="zh-Hans">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">同人读者在兔子洞里的小窝</p></div></header>
+<p class="intro">FicBurrow 是一个浏览器插件，给同人读者收藏和整理小说，标注自己对小说的记忆点，方便重读。收藏的作品、作者或系列有更新，打开书库就看到，不用再翻邮件。散落在各站的收藏、追更和阅读进度集中到一处，数据默认只在读者自己的设备上，不需要注册，没有广告或追踪。</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="整理进文件夹" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>下载</h2>
+<div class="get">
+<div class="get-item"><strong>电脑</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">即将上架</span></div>
+<div class="get-item"><strong>安卓</strong><span class="get-browsers">Firefox</span><span class="get-state">即将上架</span></div>
+<div class="get-item"><strong>iPhone 与 iPad</strong><span class="get-browsers">Safari</span><span class="get-state">即将上架</span></div>
+<div class="get-item"><strong>墨水屏（BOOX 等）</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">即将上架</span></div>
+</div>
+</section>
+<section class="block"><h2>主要功能</h2>
+<ul class="features">
+<li><span class="f-name">一键保存</span><span class="f-desc">在作品页点悬浮球「花朵」即可收藏，自动带上作品信息。</span></li>
+<li><span class="f-name">账号导入</span><span class="f-desc">从 AO3、pixiv、FanFiction.net、LOFTER、Ficbook 导入你的收藏／订阅作品。</span></li>
+<li><span class="f-name">文件夹、标签和备注</span><span class="f-desc">按你的习惯整理归档，记住作品的内容方便重读。</span></li>
+<li><span class="f-name">追更提醒</span><span class="f-desc">在你的设备上检查已保存作品的更新，浏览近 30 天内更新过的作品，跨设备同步阅读记录。</span></li>
+<li><span class="f-name">列表标记</span><span class="f-desc">在 Reddit、论坛或 AO3 的列表里看到小说链接时，提示你这篇存过没、读过没、打了几星。</span></li>
+<li><span class="f-name">点按翻页</span><span class="f-desc">阅读小说时，让浏览器像小说软件一样点按翻页。</span></li>
+<li><span class="f-name">离线存档</span><span class="f-desc">原作被删或站点维护时，可从 Web Archive 等读取存档副本继续阅读。</span></li>
+<li><span class="f-name">自带网盘同步<span class="f-note">可选</span></span><span class="f-desc">连你自己的 Dropbox 或 WebDAV（坚果云／Nextcloud／自建），可开端到端密码加密。</span></li>
+</ul>
+</section>
+<section class="block"><h2>界面一览</h2>
+<h3 class="shot-group">电脑 · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="在作品页一键保存" loading="lazy" width="1280" height="800"><figcaption>在作品页一键保存</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="浏览文件夹" loading="lazy" width="1280" height="800"><figcaption>浏览文件夹</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="在作品页点花朵保存书签" loading="lazy" width="1320" height="2868"><figcaption>在作品页点花朵保存书签</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="书库与文件夹" loading="lazy" width="1320" height="2868"><figcaption>书库与文件夹</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="连自己的网盘同步" loading="lazy" width="1320" height="2868"><figcaption>连自己的网盘同步</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>联系我们</h2>
+<p>问题反馈和建议：<a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>。也可以在扩展的「设置 → 发送反馈」里直接写。</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">提交问题或建议</a><a class="button" href="mailto:support@browniestudio.dev">写邮件</a></div>
+<p class="more">了解更多： <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">希望它能长长久久，一直陪你读下去。</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">隐私政策</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="en">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">A cozy den for fanfiction readers</p></div></header>
+<p class="intro">FicBurrow is a browser extension for fanfiction readers — save and organize your stories and note what you remember about each one, so rereading is easy. When a work, author or series you saved updates, you see it the moment you open your library, no inbox to dig through. Your saves, update-tracking and reading progress from many sites live in one place, and your data stays on your own device by default. No sign-up, no ads, no tracking.</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="Organize into folders" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>Download</h2>
+<div class="get">
+<div class="get-item"><strong>Desktop</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">Coming soon</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">Coming soon</span></div>
+<div class="get-item"><strong>iPhone & iPad</strong><span class="get-browsers">Safari</span><span class="get-state">Coming soon</span></div>
+<div class="get-item"><strong>E-ink readers (BOOX and others)</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">Coming soon</span></div>
+</div>
+</section>
+<section class="block"><h2>Features</h2>
+<ul class="features">
+<li><span class="f-name">One-click save</span><span class="f-desc">Tap the floating flower on a work page to bookmark it, with work details attached automatically.</span></li>
+<li><span class="f-name">Account import</span><span class="f-desc">Bring in your saves and subscriptions from AO3, pixiv, FanFiction.net, LOFTER and Ficbook.</span></li>
+<li><span class="f-name">Folders, tags and notes</span><span class="f-desc">Organize your way, and jot down what a work is about so rereading is easy.</span></li>
+<li><span class="f-name">Update tracking</span><span class="f-desc">Check saved works for new chapters from your own device, see what updated in the last 30 days, and sync reading progress across devices.</span></li>
+<li><span class="f-name">Link markers</span><span class="f-desc">When a work's link shows up on Reddit, a forum or an AO3 list, FicBurrow marks whether you've saved it, read it, and how you rated it.</span></li>
+<li><span class="f-name">Tap to turn pages</span><span class="f-desc">Read fic with tap-to-turn, like a dedicated reading app.</span></li>
+<li><span class="f-name">Offline archives</span><span class="f-desc">When an original is removed or a site is down, fetch an archived copy (Web Archive and others) and keep reading.</span></li>
+<li><span class="f-name">Bring-your-own-cloud sync<span class="f-note">optional</span></span><span class="f-desc">Connect your own Dropbox or WebDAV (Nutstore / Nextcloud / self-hosted), with optional end-to-end password encryption.</span></li>
+</ul>
+</section>
+<section class="block"><h2>A closer look</h2>
+<h3 class="shot-group">Desktop · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="Save from a work page" loading="lazy" width="1280" height="800"><figcaption>Save from a work page</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="Browse a folder" loading="lazy" width="1280" height="800"><figcaption>Browse a folder</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="Save a bookmark from a work page" loading="lazy" width="1320" height="2868"><figcaption>Save a bookmark from a work page</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="Library and folders" loading="lazy" width="1320" height="2868"><figcaption>Library and folders</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="Sync with your own cloud" loading="lazy" width="1320" height="2868"><figcaption>Sync with your own cloud</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>Contact</h2>
+<p>Questions and suggestions: <a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>. You can also write to us directly under Settings → Send feedback in the extension.</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">Report a problem or idea</a><a class="button" href="mailto:support@browniestudio.dev">Email us</a></div>
+<p class="more">Learn more at <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">We hope it stays with you for a long time to come.</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">Privacy Policy</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="ja">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">二次創作小説の読者のための、居心地のよい巣穴</p></div></header>
+<p class="intro">FicBurrow は二次創作小説の読者のためのブラウザ拡張機能です。小説を保存して整理し、作品ごとに覚えていることをメモしておけば、読み返すのも簡単。保存した作品・作者・シリーズが更新されると、ライブラリを開いた瞬間にわかり、メールの受信箱を探す必要はありません。いろいろなサイトに散らばった保存・更新チェック・閲覧状況が一か所にまとまり、データは既定であなた自身の端末にとどまります。登録不要、広告なし、追跡なし。</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="フォルダに整理" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>ダウンロード</h2>
+<div class="get">
+<div class="get-item"><strong>パソコン</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">近日公開</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">近日公開</span></div>
+<div class="get-item"><strong>iPhone・iPad</strong><span class="get-browsers">Safari</span><span class="get-state">近日公開</span></div>
+<div class="get-item"><strong>電子ペーパー端末（BOOX など）</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">近日公開</span></div>
+</div>
+</section>
+<section class="block"><h2>主な機能</h2>
+<ul class="features">
+<li><span class="f-name">ワンクリック保存</span><span class="f-desc">作品ページで浮かぶ花のボタンを押すだけで、作品情報を自動で添えてブックマークできます。</span></li>
+<li><span class="f-name">アカウント取り込み</span><span class="f-desc">AO3、pixiv、FanFiction.net、LOFTER、Ficbook から保存済み・購読中の作品を取り込みます。</span></li>
+<li><span class="f-name">フォルダ・タグ・メモ</span><span class="f-desc">自分のやり方で整理し、作品の内容を書き留めておけば読み返すのも簡単です。</span></li>
+<li><span class="f-name">更新チェック</span><span class="f-desc">保存した作品の新しい章を自分の端末で確認し、直近 30 日に更新された作品を一覧し、閲覧状況を端末間で同期します。</span></li>
+<li><span class="f-name">リンク表示</span><span class="f-desc">Reddit や掲示板、AO3 の一覧に作品のリンクが出てきたとき、FicBurrow が保存済みか、読んだか、何点を付けたかを示します。</span></li>
+<li><span class="f-name">タップでページめくり</span><span class="f-desc">小説ソフトのように、タップでページをめくって読めます。</span></li>
+<li><span class="f-name">オフライン保存</span><span class="f-desc">原作が削除されたりサイトが落ちていたりしても、アーカイブ版（Web Archive など）を取得して読み続けられます。</span></li>
+<li><span class="f-name">自分のクラウドで同期<span class="f-note">任意</span></span><span class="f-desc">自分の Dropbox や WebDAV（Nutstore／Nextcloud／自前サーバー）につなげ、必要ならエンドツーエンドのパスワード暗号化も使えます。</span></li>
+</ul>
+</section>
+<section class="block"><h2>画面を見る</h2>
+<h3 class="shot-group">パソコン · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="作品ページから保存" loading="lazy" width="1280" height="800"><figcaption>作品ページから保存</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="フォルダを見る" loading="lazy" width="1280" height="800"><figcaption>フォルダを見る</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="作品ページからブックマークを保存" loading="lazy" width="1320" height="2868"><figcaption>作品ページからブックマークを保存</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="ライブラリとフォルダ" loading="lazy" width="1320" height="2868"><figcaption>ライブラリとフォルダ</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="自分のクラウドで同期" loading="lazy" width="1320" height="2868"><figcaption>自分のクラウドで同期</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>お問い合わせ</h2>
+<p>ご質問・ご要望は <a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a> までお寄せください。拡張機能の「設定 → フィードバックを送信」からも直接書けます。</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">不具合・要望を送る</a><a class="button" href="mailto:support@browniestudio.dev">メールで送る</a></div>
+<p class="more">詳しくは <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">これからも長く、あなたの読書に寄り添えますように。</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">プライバシーポリシー</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="ru">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">Уютная норка для читателей фанфиков</p></div></header>
+<p class="intro">FicBurrow — это браузерное расширение для читателей фанфиков: сохраняйте и упорядочивайте свои истории и записывайте, что вы о каждой помните, чтобы перечитывать было легко. Когда сохранённое произведение, автор или серия обновляются, вы видите это сразу, как только открываете библиотеку, — не нужно разбирать почту. Ваши закладки, отслеживание обновлений и прогресс чтения с разных сайтов собраны в одном месте, а данные по умолчанию остаются на вашем собственном устройстве. Без регистрации, без рекламы, без слежки.</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="Раскладка по папкам" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>Скачать</h2>
+<div class="get">
+<div class="get-item"><strong>Компьютер</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">Скоро</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">Скоро</span></div>
+<div class="get-item"><strong>iPhone и iPad</strong><span class="get-browsers">Safari</span><span class="get-state">Скоро</span></div>
+<div class="get-item"><strong>Устройства e-ink (BOOX и др.)</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">Скоро</span></div>
+</div>
+</section>
+<section class="block"><h2>Возможности</h2>
+<ul class="features">
+<li><span class="f-name">Сохранение в один клик</span><span class="f-desc">Нажмите плавающий цветок на странице произведения, чтобы добавить его в закладки вместе с автоматически прикреплёнными сведениями.</span></li>
+<li><span class="f-name">Импорт из аккаунтов</span><span class="f-desc">Перенесите свои закладки и подписки из AO3, pixiv, FanFiction.net, LOFTER и Ficbook.</span></li>
+<li><span class="f-name">Папки, метки и заметки</span><span class="f-desc">Упорядочивайте по-своему и записывайте, о чём произведение, чтобы перечитывать было легко.</span></li>
+<li><span class="f-name">Отслеживание обновлений</span><span class="f-desc">Проверяйте новые главы сохранённых произведений со своего устройства, смотрите, что обновилось за последние 30 дней, и синхронизируйте прогресс чтения между устройствами.</span></li>
+<li><span class="f-name">Отметки на ссылках</span><span class="f-desc">Когда ссылка на произведение появляется на Reddit, форуме или в списке AO3, FicBurrow показывает, сохранили ли вы его, прочитали ли и какую оценку поставили.</span></li>
+<li><span class="f-name">Перелистывание по касанию</span><span class="f-desc">Читайте фанфики с перелистыванием по касанию, как в приложении для чтения.</span></li>
+<li><span class="f-name">Офлайн-архивы</span><span class="f-desc">Если оригинал удалён или сайт недоступен, загрузите архивную копию (Web Archive и другие) и читайте дальше.</span></li>
+<li><span class="f-name">Синхронизация в своё облако<span class="f-note">по желанию</span></span><span class="f-desc">Подключите собственный Dropbox или WebDAV (Nutstore / Nextcloud / свой сервер), при желании со сквозным шифрованием паролем.</span></li>
+</ul>
+</section>
+<section class="block"><h2>Как это выглядит</h2>
+<h3 class="shot-group">Компьютер · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="Сохранение со страницы произведения" loading="lazy" width="1280" height="800"><figcaption>Сохранение со страницы произведения</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="Просмотр папки" loading="lazy" width="1280" height="800"><figcaption>Просмотр папки</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="Сохранение закладки со страницы произведения" loading="lazy" width="1320" height="2868"><figcaption>Сохранение закладки со страницы произведения</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="Библиотека и папки" loading="lazy" width="1320" height="2868"><figcaption>Библиотека и папки</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="Синхронизация со своим облаком" loading="lazy" width="1320" height="2868"><figcaption>Синхронизация со своим облаком</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>Связаться с нами</h2>
+<p>Вопросы и предложения: <a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>. Также можно написать нам прямо в расширении: «Настройки → Отправить отзыв».</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">Сообщить о проблеме или идее</a><a class="button" href="mailto:support@browniestudio.dev">Написать письмо</a></div>
+<p class="more">Подробнее: <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">Надеемся, что он надолго останется с вами.</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">Политика конфиденциальности</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="fr">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">Un terrier douillet pour les lecteurs de fanfictions</p></div></header>
+<p class="intro">FicBurrow est une extension de navigateur pour les lecteurs de fanfictions : enregistrez et organisez vos histoires et notez ce dont vous vous souvenez de chacune, pour relire facilement. Quand une œuvre, un auteur ou une série que vous avez enregistré se met à jour, vous le voyez dès l’ouverture de votre bibliothèque, sans boîte de réception à fouiller. Vos enregistrements, le suivi des mises à jour et votre progression de lecture, issus de nombreux sites, sont réunis au même endroit, et vos données restent par défaut sur votre propre appareil. Sans inscription, sans publicité, sans pistage.</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="Classer dans des dossiers" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>Télécharger</h2>
+<div class="get">
+<div class="get-item"><strong>Ordinateur</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">Bientôt</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">Bientôt</span></div>
+<div class="get-item"><strong>iPhone et iPad</strong><span class="get-browsers">Safari</span><span class="get-state">Bientôt</span></div>
+<div class="get-item"><strong>Liseuses e-ink (BOOX, etc.)</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">Bientôt</span></div>
+</div>
+</section>
+<section class="block"><h2>Fonctionnalités</h2>
+<ul class="features">
+<li><span class="f-name">Enregistrement en un clic</span><span class="f-desc">Appuyez sur la fleur flottante sur la page d’une œuvre pour l’ajouter à vos marque-pages, avec ses informations jointes automatiquement.</span></li>
+<li><span class="f-name">Import de comptes</span><span class="f-desc">Récupérez vos enregistrements et abonnements depuis AO3, pixiv, FanFiction.net, LOFTER et Ficbook.</span></li>
+<li><span class="f-name">Dossiers, étiquettes et notes</span><span class="f-desc">Organisez à votre façon et notez de quoi parle une œuvre pour relire facilement.</span></li>
+<li><span class="f-name">Suivi des mises à jour</span><span class="f-desc">Vérifiez les nouveaux chapitres de vos œuvres enregistrées depuis votre appareil, voyez ce qui a été mis à jour ces 30 derniers jours et synchronisez votre progression de lecture entre vos appareils.</span></li>
+<li><span class="f-name">Repères sur les liens</span><span class="f-desc">Quand le lien d’une œuvre apparaît sur Reddit, un forum ou une liste AO3, FicBurrow indique si vous l’avez enregistrée, lue, et la note que vous lui avez donnée.</span></li>
+<li><span class="f-name">Tourner les pages d’une touche</span><span class="f-desc">Lisez vos fanfictions en tournant les pages d’une touche, comme dans une appli de lecture dédiée.</span></li>
+<li><span class="f-name">Archives hors ligne</span><span class="f-desc">Si un original est supprimé ou un site indisponible, récupérez une copie archivée (Web Archive et autres) et continuez votre lecture.</span></li>
+<li><span class="f-name">Synchronisation avec votre propre cloud<span class="f-note">en option</span></span><span class="f-desc">Connectez votre propre Dropbox ou WebDAV (Nutstore / Nextcloud / auto-hébergé), avec un chiffrement de bout en bout par mot de passe en option.</span></li>
+</ul>
+</section>
+<section class="block"><h2>Un aperçu</h2>
+<h3 class="shot-group">Ordinateur · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="Enregistrer depuis une œuvre" loading="lazy" width="1280" height="800"><figcaption>Enregistrer depuis une œuvre</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="Parcourir un dossier" loading="lazy" width="1280" height="800"><figcaption>Parcourir un dossier</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="Enregistrer un marque-page depuis une œuvre" loading="lazy" width="1320" height="2868"><figcaption>Enregistrer un marque-page depuis une œuvre</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="Bibliothèque et dossiers" loading="lazy" width="1320" height="2868"><figcaption>Bibliothèque et dossiers</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="Synchroniser avec votre cloud" loading="lazy" width="1320" height="2868"><figcaption>Synchroniser avec votre cloud</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>Contact</h2>
+<p>Questions et suggestions : <a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>. Vous pouvez aussi nous écrire directement dans l’extension, depuis Paramètres → Envoyer un commentaire.</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">Signaler un problème ou une idée</a><a class="button" href="mailto:support@browniestudio.dev">Nous écrire</a></div>
+<p class="more">En savoir plus : <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">Nous espérons qu’il vous accompagnera longtemps.</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">Politique de confidentialité</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="de">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">Ein gemütlicher Bau für Fanfiction-Leser</p></div></header>
+<p class="intro">FicBurrow ist eine Browser-Erweiterung für Fanfiction-Leser: Speichern und ordnen Sie Ihre Geschichten und notieren Sie, woran Sie sich bei jeder erinnern, damit das Wiederlesen leichtfällt. Wenn ein gespeichertes Werk, ein Autor oder eine Serie aktualisiert wird, sehen Sie es, sobald Sie Ihre Bibliothek öffnen – kein Postfach zum Durchsuchen. Ihre gespeicherten Werke, die Update-Verfolgung und Ihr Lesefortschritt von vielen Seiten liegen an einem Ort, und Ihre Daten bleiben standardmäßig auf Ihrem eigenen Gerät. Keine Anmeldung, keine Werbung, kein Tracking.</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="In Ordner einsortieren" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>Herunterladen</h2>
+<div class="get">
+<div class="get-item"><strong>Computer</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">Demnächst</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">Demnächst</span></div>
+<div class="get-item"><strong>iPhone und iPad</strong><span class="get-browsers">Safari</span><span class="get-state">Demnächst</span></div>
+<div class="get-item"><strong>E-Ink-Reader (BOOX u. a.)</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">Demnächst</span></div>
+</div>
+</section>
+<section class="block"><h2>Funktionen</h2>
+<ul class="features">
+<li><span class="f-name">Speichern mit einem Klick</span><span class="f-desc">Tippen Sie auf die schwebende Blume auf einer Werkseite, um es zu speichern; die Werkdaten werden automatisch angehängt.</span></li>
+<li><span class="f-name">Konto-Import</span><span class="f-desc">Holen Sie Ihre gespeicherten Werke und Abos aus AO3, pixiv, FanFiction.net, LOFTER und Ficbook.</span></li>
+<li><span class="f-name">Ordner, Tags und Notizen</span><span class="f-desc">Ordnen Sie nach Ihrer Art und halten Sie fest, worum es in einem Werk geht, damit das Wiederlesen leichtfällt.</span></li>
+<li><span class="f-name">Update-Verfolgung</span><span class="f-desc">Prüfen Sie gespeicherte Werke von Ihrem eigenen Gerät aus auf neue Kapitel, sehen Sie, was in den letzten 30 Tagen aktualisiert wurde, und synchronisieren Sie Ihren Lesefortschritt zwischen Geräten.</span></li>
+<li><span class="f-name">Link-Markierungen</span><span class="f-desc">Taucht der Link eines Werks auf Reddit, in einem Forum oder einer AO3-Liste auf, zeigt FicBurrow, ob Sie es gespeichert und gelesen und wie Sie es bewertet haben.</span></li>
+<li><span class="f-name">Umblättern per Tippen</span><span class="f-desc">Lesen Sie Fanfiction mit Tippen zum Umblättern, wie in einer eigenen Lese-App.</span></li>
+<li><span class="f-name">Offline-Archive</span><span class="f-desc">Wenn ein Original entfernt wurde oder eine Seite nicht erreichbar ist, holen Sie eine archivierte Kopie (Web Archive und andere) und lesen weiter.</span></li>
+<li><span class="f-name">Sync mit eigener Cloud<span class="f-note">optional</span></span><span class="f-desc">Verbinden Sie Ihr eigenes Dropbox oder WebDAV (Nutstore / Nextcloud / selbst gehostet), auf Wunsch mit Ende-zu-Ende-Verschlüsselung per Passwort.</span></li>
+</ul>
+</section>
+<section class="block"><h2>Ein näherer Blick</h2>
+<h3 class="shot-group">Computer · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="Von einer Werkseite speichern" loading="lazy" width="1280" height="800"><figcaption>Von einer Werkseite speichern</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="Einen Ordner durchsehen" loading="lazy" width="1280" height="800"><figcaption>Einen Ordner durchsehen</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="Lesezeichen direkt auf der Werkseite speichern" loading="lazy" width="1320" height="2868"><figcaption>Lesezeichen direkt auf der Werkseite speichern</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="Bibliothek und Ordner" loading="lazy" width="1320" height="2868"><figcaption>Bibliothek und Ordner</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="Mit eigener Cloud synchronisieren" loading="lazy" width="1320" height="2868"><figcaption>Mit eigener Cloud synchronisieren</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>Kontakt</h2>
+<p>Fragen und Vorschläge: <a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>. Sie können uns auch direkt in der Erweiterung unter „Einstellungen → Feedback senden“ schreiben.</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">Problem oder Idee melden</a><a class="button" href="mailto:support@browniestudio.dev">E-Mail schreiben</a></div>
+<p class="more">Mehr erfahren: <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">Wir hoffen, es bleibt Ihnen noch lange erhalten.</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">Datenschutzerklärung</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="zh-Hant">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">同人讀者在兔子洞裡的小窩</p></div></header>
+<p class="intro">FicBurrow 是一個瀏覽器擴充功能，給同人讀者收藏和整理小說，標註自己對小說的記憶點，方便重讀。收藏的作品、作者或系列有更新，打開書庫就看到，不用再翻信箱。散落在各站的收藏、追更和閱讀進度集中到一處，資料預設只在讀者自己的裝置上，不需要註冊，沒有廣告或追蹤。</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="整理進資料夾" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>下載</h2>
+<div class="get">
+<div class="get-item"><strong>電腦</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">即將上架</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">即將上架</span></div>
+<div class="get-item"><strong>iPhone 與 iPad</strong><span class="get-browsers">Safari</span><span class="get-state">即將上架</span></div>
+<div class="get-item"><strong>電子紙（BOOX 等）</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">即將上架</span></div>
+</div>
+</section>
+<section class="block"><h2>主要功能</h2>
+<ul class="features">
+<li><span class="f-name">一鍵儲存</span><span class="f-desc">在作品頁點懸浮球「花朵」即可收藏，自動帶上作品資訊。</span></li>
+<li><span class="f-name">帳號匯入</span><span class="f-desc">從 AO3、pixiv、FanFiction.net、LOFTER、Ficbook 匯入你的收藏／訂閱作品。</span></li>
+<li><span class="f-name">資料夾、標籤和備註</span><span class="f-desc">按你的習慣整理歸檔，記住作品的內容方便重讀。</span></li>
+<li><span class="f-name">追更提醒</span><span class="f-desc">在你的裝置上檢查已儲存作品的更新，瀏覽近 30 天內更新過的作品，跨裝置同步閱讀記錄。</span></li>
+<li><span class="f-name">列表標記</span><span class="f-desc">在 Reddit、論壇或 AO3 的列表裡看到小說連結時，提示你這篇存過沒、讀過沒、打了幾顆星。</span></li>
+<li><span class="f-name">點按翻頁</span><span class="f-desc">閱讀小說時，讓瀏覽器像小說軟體一樣點按翻頁。</span></li>
+<li><span class="f-name">離線存檔</span><span class="f-desc">原作被刪或站點維護時，可從 Web Archive 等讀取存檔副本繼續閱讀。</span></li>
+<li><span class="f-name">自帶雲端硬碟同步<span class="f-note">可選</span></span><span class="f-desc">連你自己的 Dropbox 或 WebDAV（堅果雲／Nextcloud／自建），可開端到端密碼加密。</span></li>
+</ul>
+</section>
+<section class="block"><h2>介面一覽</h2>
+<h3 class="shot-group">電腦 · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="在作品頁一鍵儲存" loading="lazy" width="1280" height="800"><figcaption>在作品頁一鍵儲存</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="瀏覽資料夾" loading="lazy" width="1280" height="800"><figcaption>瀏覽資料夾</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="在作品頁點花朵儲存書籤" loading="lazy" width="1320" height="2868"><figcaption>在作品頁點花朵儲存書籤</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="書庫與資料夾" loading="lazy" width="1320" height="2868"><figcaption>書庫與資料夾</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="連自己的雲端硬碟同步" loading="lazy" width="1320" height="2868"><figcaption>連自己的雲端硬碟同步</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>聯絡我們</h2>
+<p>問題回報與建議：<a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>。也可以在擴充功能的「設定 → 傳送意見回饋」裡直接寫。</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">回報問題或建議</a><a class="button" href="mailto:support@browniestudio.dev">寫信給我們</a></div>
+<p class="more">了解更多： <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">希望它能長長久久，一直陪你讀下去。</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">隱私權政策</a><span>© Brownie Studio</span></footer>
+</div>
+<div class="lang" lang="ko">
+<section class="hero-wrap">
+<div class="hero-copy">
+<header class="hero"><img class="hero-flower" src="assets/flower.svg" alt="" width="64" height="64"><div class="hero-text"><h1>FicBurrow</h1><p class="tagline">팬픽션 독자를 위한 아늑한 굴</p></div></header>
+<p class="intro">FicBurrow는 팬픽션 독자를 위한 브라우저 확장 프로그램입니다. 소설을 저장하고 정리하고, 작품마다 기억나는 점을 메모해 두면 다시 읽기가 쉬워집니다. 저장해 둔 작품, 작가, 시리즈가 업데이트되면 라이브러리를 여는 순간 바로 보이며, 받은편지함을 뒤질 필요가 없습니다. 여러 사이트에 흩어진 저장 목록, 업데이트 확인, 읽은 진행 상황이 한곳에 모이고, 데이터는 기본적으로 사용자 자신의 기기에만 남습니다. 가입 불필요, 광고 없음, 추적 없음.</p>
+</div>
+<figure class="hero-shot"><img src="assets/shots/2-folder-hannigram.png?v=49f936fb" alt="폴더에 정리" width="1280" height="800"></figure>
+</section>
+<section class="block"><h2>다운로드</h2>
+<div class="get">
+<div class="get-item"><strong>컴퓨터</strong><span class="get-browsers">Chrome · Edge</span><span class="get-state">곧 출시</span></div>
+<div class="get-item"><strong>Android</strong><span class="get-browsers">Firefox</span><span class="get-state">곧 출시</span></div>
+<div class="get-item"><strong>iPhone·iPad</strong><span class="get-browsers">Safari</span><span class="get-state">곧 출시</span></div>
+<div class="get-item"><strong>전자잉크 기기(BOOX 등)</strong><span class="get-browsers">Edge · Firefox</span><span class="get-state">곧 출시</span></div>
+</div>
+</section>
+<section class="block"><h2>주요 기능</h2>
+<ul class="features">
+<li><span class="f-name">원클릭 저장</span><span class="f-desc">작품 페이지에서 떠 있는 꽃 버튼을 누르면 작품 정보가 자동으로 붙어 북마크됩니다.</span></li>
+<li><span class="f-name">계정 가져오기</span><span class="f-desc">AO3, pixiv, FanFiction.net, LOFTER, Ficbook에서 저장한 작품과 구독을 가져옵니다.</span></li>
+<li><span class="f-name">폴더, 태그, 메모</span><span class="f-desc">원하는 방식으로 정리하고, 작품이 어떤 내용인지 적어 두면 다시 읽기가 쉬워집니다.</span></li>
+<li><span class="f-name">업데이트 확인</span><span class="f-desc">저장한 작품의 새 챕터를 자신의 기기에서 확인하고, 최근 30일 동안 업데이트된 작품을 살펴보며, 읽은 진행 상황을 기기 간에 동기화합니다.</span></li>
+<li><span class="f-name">링크 표시</span><span class="f-desc">작품 링크가 Reddit, 포럼, AO3 목록에 나타나면 FicBurrow가 저장했는지, 읽었는지, 몇 점을 매겼는지 표시합니다.</span></li>
+<li><span class="f-name">탭하여 페이지 넘기기</span><span class="f-desc">전용 독서 앱처럼 탭해서 페이지를 넘기며 소설을 읽습니다.</span></li>
+<li><span class="f-name">오프라인 보관본</span><span class="f-desc">원본이 삭제되거나 사이트가 멈췄을 때 보관된 사본(Web Archive 등)을 가져와 계속 읽습니다.</span></li>
+<li><span class="f-name">내 클라우드로 동기화<span class="f-note">선택</span></span><span class="f-desc">자신의 Dropbox 또는 WebDAV(Nutstore / Nextcloud / 자체 호스팅)에 연결하고, 원하면 종단 간 비밀번호 암호화도 사용할 수 있습니다.</span></li>
+</ul>
+</section>
+<section class="block"><h2>화면 둘러보기</h2>
+<h3 class="shot-group">컴퓨터 · Chrome</h3>
+<div class="shots shots-desktop">
+<figure class="shot"><img src="assets/shots/1-save-from-work-page.png?v=f91b4e60" alt="작품 페이지에서 저장" loading="lazy" width="1280" height="800"><figcaption>작품 페이지에서 저장</figcaption></figure>
+<figure class="shot"><img src="assets/shots/3-folder-sasunaru.png?v=9f19795b" alt="폴더 둘러보기" loading="lazy" width="1280" height="800"><figcaption>폴더 둘러보기</figcaption></figure>
+</div>
+<h3 class="shot-group">iPhone · Safari</h3>
+<div class="shots shots-phone">
+<figure class="shot"><img src="assets/shots/iphone-work-editor.png?v=12e85c32" alt="작품 페이지에서 북마크 저장" loading="lazy" width="1320" height="2868"><figcaption>작품 페이지에서 북마크 저장</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-library.png?v=fb5a66e3" alt="라이브러리와 폴더" loading="lazy" width="1320" height="2868"><figcaption>라이브러리와 폴더</figcaption></figure>
+<figure class="shot"><img src="assets/shots/iphone-sync.png?v=aa0950ab" alt="내 클라우드로 동기화" loading="lazy" width="1320" height="2868"><figcaption>내 클라우드로 동기화</figcaption></figure>
+</div>
+</section>
+<section class="block contact"><h2>문의</h2>
+<p>문의 및 제안: <a href="mailto:support@browniestudio.dev">support@browniestudio.dev</a>. 확장 프로그램의 ‘설정 → 피드백 보내기’에서 바로 작성할 수도 있습니다.</p>
+<div class="actions"><a class="button primary" href="https://github.com/Brownie-Studio-dev/FicBurrow/issues/new/choose">문제 또는 아이디어 보내기</a><a class="button" href="mailto:support@browniestudio.dev">이메일 보내기</a></div>
+<p class="more">자세히 보기: <a href="https://ficburrow.browniestudio.dev/">ficburrow.browniestudio.dev</a></p>
+<p class="closing">오래도록 당신의 독서 곁에 머물기를 바랍니다.</p>
+</section>
+<footer><a href="https://ficburrow.browniestudio.dev/privacy">개인정보 처리방침</a><span>© Brownie Studio</span></footer>
+</div>
+</main>
 </body>
 </html>
