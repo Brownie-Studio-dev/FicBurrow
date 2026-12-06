@@ -2,9 +2,9 @@
 <h1 align="center">FicBurrow</h1>
 <p align="center">A cozy den for fanfiction readers<br>同人读者在兔子洞里的小窝</p>
 
-FicBurrow is a browser extension for fanfiction readers — save and organize your stories and note what you remember about each one, so rereading is easy. When a work, author or series you saved updates, you see it the moment you open your library, no inbox to dig through. Your saves, update-tracking and reading progress from many sites live in one place, and your data stays on your own device by default. No sign-up, no ads, no tracking.
+FicBurrow is a browser extension for fanfiction readers. It saves and organizes the stories you've read and lets you note your impressions of each one, so rereading is easy. When a work, author or series you saved updates, you see it as soon as you open your library, with no inbox to dig through. Saves, update tracking and reading progress from many sites live in one place, and your data stays on your own device by default. No sign-up, no ads, no tracking.
 
-FicBurrow 是一个浏览器插件，给同人读者收藏和整理小说，标注自己对小说的记忆点，方便重读。收藏的作品、作者或系列有更新，打开书库就看到，不用再翻邮件。散落在各站的收藏、追更和阅读进度集中到一处，数据默认只在读者自己的设备上，不需要注册，没有广告或追踪。
+FicBurrow 是一款面向同人小说读者的浏览器扩展。它可以保存并整理你读过的故事，记录你对每篇作品的印象，让重温变得轻松。当你收藏的作品、作者或系列有更新时，一打开书库就能看到，无需翻找收件箱。来自多个网站的收藏、更新追踪和阅读进度都集中在一处，数据默认保存在你自己的设备上。无需注册，无广告，无追踪。
 
 ![Saving a work from its page](assets/shots/1-save-from-work-page.png)
 
